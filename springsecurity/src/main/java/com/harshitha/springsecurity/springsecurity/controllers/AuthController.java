@@ -1,6 +1,7 @@
 package com.harshitha.springsecurity.springsecurity.controllers;
 
 import com.harshitha.springsecurity.springsecurity.dto.LoginDTO;
+import com.harshitha.springsecurity.springsecurity.dto.LoginResponseDto;
 import com.harshitha.springsecurity.springsecurity.dto.SignUpDTO;
 import com.harshitha.springsecurity.springsecurity.dto.UserDTO;
 import com.harshitha.springsecurity.springsecurity.entities.User;
@@ -10,12 +11,16 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Arrays;
 
 @RestController
 @RequestMapping("/auth")
@@ -32,13 +37,27 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody LoginDTO loginDTO, HttpServletRequest request, HttpServletResponse response){
-        String token = authService.login(loginDTO);
+    public ResponseEntity<LoginResponseDto> login(@RequestBody LoginDTO loginDTO, HttpServletRequest request, HttpServletResponse response){
+        LoginResponseDto loginResponseDto = authService.login(loginDTO);
 
-        Cookie cookie = new Cookie("token", token);
+        Cookie cookie = new Cookie("refreshToken", loginResponseDto.getRefreshToken());
         cookie.setHttpOnly(true);
         response.addCookie(cookie);
 
-        return ResponseEntity.ok(token);
+        return ResponseEntity.ok(loginResponseDto);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<LoginResponseDto> refresh(HttpServletRequest request){
+        Cookie[] cookies = request.getCookies();
+        String refreshToken = Arrays.stream(request.getCookies()).
+                filter(cookie -> cookie.getName().equals("refreshToken"))
+                .findFirst()
+                .map(Cookie::getValue)
+                .orElseThrow(() -> new AuthenticationServiceException("Refresh token not found inside the cookies"));
+
+        LoginResponseDto loginResponseDto = authService.refreshToken(refreshToken);
+
+        return ResponseEntity.ok(loginResponseDto);
     }
 }

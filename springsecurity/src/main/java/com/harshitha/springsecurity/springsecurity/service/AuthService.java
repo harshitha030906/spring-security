@@ -3,6 +3,7 @@ package com.harshitha.springsecurity.springsecurity.service;
 import com.harshitha.springsecurity.springsecurity.dto.LoginDTO;
 import com.harshitha.springsecurity.springsecurity.dto.LoginResponseDto;
 import com.harshitha.springsecurity.springsecurity.entities.User;
+import com.harshitha.springsecurity.springsecurity.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ public class AuthService {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UserService userService;
 
     public LoginResponseDto login(LoginDTO loginDTO) {
         Authentication authentication = authenticationManager.authenticate(
@@ -25,5 +27,12 @@ public class AuthService {
 
         User user = (User) authentication.getPrincipal();
         return new LoginResponseDto(user.getId(), jwtService.generateAccessToken(user), jwtService.generateRefreshToken(user));
+    }
+
+    public LoginResponseDto refreshToken(String refreshToken) {
+        Long userID = jwtService.getUserIdFromToken(refreshToken);
+        User user = userService.getUserById(userID);
+
+        return new LoginResponseDto(user.getId(), jwtService.generateAccessToken(user), refreshToken);
     }
 }
