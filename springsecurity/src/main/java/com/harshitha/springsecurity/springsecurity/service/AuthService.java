@@ -19,6 +19,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final UserService userService;
+    private final SessionService sessionService;
 
     public LoginResponseDto login(LoginDTO loginDTO) {
         Authentication authentication = authenticationManager.authenticate(
@@ -26,11 +27,14 @@ public class AuthService {
         );
 
         User user = (User) authentication.getPrincipal();
+        String refreshToken = jwtService.generateRefreshToken(user);
+        sessionService.generateNewSession(user, refreshToken);
         return new LoginResponseDto(user.getId(), jwtService.generateAccessToken(user), jwtService.generateRefreshToken(user));
     }
 
     public LoginResponseDto refreshToken(String refreshToken) {
         Long userID = jwtService.getUserIdFromToken(refreshToken);
+        sessionService.validateSession(refreshToken);
         User user = userService.getUserById(userID);
 
         return new LoginResponseDto(user.getId(), jwtService.generateAccessToken(user), refreshToken);
