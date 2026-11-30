@@ -41,6 +41,9 @@ public class WebSecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .oauth2Login(oauth2client ->
+                        oauth2client
+                                .failureUrl("/login?error=true"))
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable());
 
