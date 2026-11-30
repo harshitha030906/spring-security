@@ -1,6 +1,7 @@
 package com.harshitha.springsecurity.springsecurity.config;
 
 import com.harshitha.springsecurity.springsecurity.filters.JwtAuthFilter;
+import com.harshitha.springsecurity.springsecurity.handlers.OAuth2SuccessHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,6 +26,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class WebSecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
+    private final OAuth2SuccessHandler oauth2SuccessHandler;
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -35,7 +37,7 @@ public class WebSecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/auth/**","/home.html").permitAll()
                         .requestMatchers("/posts", "/posts/**").permitAll()
                        // .requestMatchers("/posts/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
@@ -43,7 +45,8 @@ public class WebSecurityConfig {
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .oauth2Login(oauth2client ->
                         oauth2client
-                                .failureUrl("/login?error=true"))
+                                .failureUrl("/login?error=true")
+                                .successHandler(oauth2SuccessHandler))
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable());
 

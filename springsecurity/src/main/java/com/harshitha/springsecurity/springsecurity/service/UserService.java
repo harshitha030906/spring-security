@@ -40,6 +40,10 @@ public class UserService implements UserDetailsService {
                 .orElseThrow(() -> new BadCredentialsException("User with the id " + userId + " not found") );
     }
 
+    public User getUserByEmail(String email){
+        return userRepository.findByEmail(email).orElse(null);
+    }
+
     public UserDTO signup(SignUpDTO signUpDTO){
         Optional<User> user = userRepository.findByEmail(signUpDTO.getEmail());
         if(user.isPresent()){
@@ -53,4 +57,7 @@ public class UserService implements UserDetailsService {
         return modelMapper.map(saveduser, UserDTO.class);
     }
 
+    public User save(User toBeSavedUser) {
+        return userRepository.save(toBeSavedUser);
+    }
 }
