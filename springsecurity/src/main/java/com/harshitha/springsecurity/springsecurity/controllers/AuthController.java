@@ -31,6 +31,7 @@ public class AuthController {
     private final UserService userService;
     private final AuthService authService;
 
+
     @PostMapping("/signup")
     public ResponseEntity<UserDTO> signup(@RequestBody SignUpDTO signUpDTO){
         UserDTO user =  userService.signup(signUpDTO);
@@ -43,7 +44,6 @@ public class AuthController {
 
         Cookie cookie = new Cookie("refreshToken", loginResponseDto.getRefreshToken());
         cookie.setHttpOnly(true);
-        cookie.setSecure(true);
         response.addCookie(cookie);
 
         return ResponseEntity.ok(loginResponseDto);

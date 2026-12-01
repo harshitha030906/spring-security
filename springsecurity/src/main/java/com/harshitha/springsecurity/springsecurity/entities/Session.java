@@ -1,9 +1,6 @@
 package com.harshitha.springsecurity.springsecurity.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.AnyDiscriminatorImplicitValues;
 import org.hibernate.annotations.CreationTimestamp;
@@ -27,5 +24,7 @@ public class Session {
     @CreationTimestamp
     private LocalDateTime lastUsedAt;
 
+    @ManyToOne
+    @JoinColumn(name = "user_id")
     private User user;
 }

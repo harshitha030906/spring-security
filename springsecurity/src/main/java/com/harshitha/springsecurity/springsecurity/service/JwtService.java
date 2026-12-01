@@ -26,7 +26,7 @@ public class JwtService {
         return Jwts.builder()
                 .subject(user.getId().toString())
                 .claim("email", "harshitha3368@gmail.com")
-                .claim("roles", List.of("ADMIN", "USER"))
+                .claim("roles", user.getRoles().toString())
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + 6000000))
                 .signWith(getHashkey())

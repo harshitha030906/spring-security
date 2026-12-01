@@ -20,6 +20,8 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import static com.harshitha.springsecurity.springsecurity.entities.enums.Role.ADMIN;
+
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -27,6 +29,10 @@ public class WebSecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
     private final OAuth2SuccessHandler oauth2SuccessHandler;
+
+    private final String[] publicHandlers= {
+        "/auth/**","/home.html","/posts", "/posts/**"
+    };
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -37,8 +43,8 @@ public class WebSecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**","/home.html").permitAll()
-                        .requestMatchers("/posts", "/posts/**").permitAll()
+                        .requestMatchers(publicHandlers).permitAll()
+                        .requestMatchers("/posts/**").hasRole(ADMIN.name())
                        // .requestMatchers("/posts/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
