@@ -1,5 +1,6 @@
 package com.harshitha.springsecurity.springsecurity.dto;
 
+import com.harshitha.springsecurity.springsecurity.entities.enums.Permission;
 import com.harshitha.springsecurity.springsecurity.entities.enums.Role;
 import lombok.Data;
 import lombok.Getter;
@@ -15,4 +16,5 @@ public class SignUpDTO {
     private String name;
     private String password;
     private Set<Role> roles;
+    private Set<Permission> permissions;
 }

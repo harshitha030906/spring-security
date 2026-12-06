@@ -1,10 +1,12 @@
 package com.harshitha.springsecurity.springsecurity.config;
 
+import com.harshitha.springsecurity.springsecurity.entities.enums.Permission;
 import com.harshitha.springsecurity.springsecurity.filters.JwtAuthFilter;
 import com.harshitha.springsecurity.springsecurity.handlers.OAuth2SuccessHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -45,6 +47,10 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(publicHandlers).permitAll()
                         .requestMatchers("/posts/**").hasRole(ADMIN.name())
+                        .requestMatchers(HttpMethod.POST, "/posts/**").hasAnyAuthority(Permission.POST_CREATE.name())
+                        .requestMatchers(HttpMethod.GET, "/posts/**").hasAnyAuthority(Permission.POST_VIEW.name())
+                        .requestMatchers(HttpMethod.PUT, "/posts/**").hasAnyAuthority(Permission.POST_UPDATE.name())
+                        .requestMatchers(HttpMethod.DELETE, "/posts/**").hasAnyAuthority(Permission.POST_DELETE.name())
                        // .requestMatchers("/posts/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
